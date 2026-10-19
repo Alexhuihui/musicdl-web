@@ -12,6 +12,7 @@ build/
 develop-eggs/
 dist/
 downloads/
+musicdl_outputs/
 eggs/
 .eggs/
 lib/

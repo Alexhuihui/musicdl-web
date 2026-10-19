@@ -1,0 +1,16 @@
+services:
+  musicdl-web:
+    image: ${MUSICDL_IMAGE:?Set MUSICDL_IMAGE in .env}
+    container_name: musicdl-web
+    ports:
+      - "${MUSICDL_PORT:-5080}:5000"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      HOST: 0.0.0.0
+      PORT: 5000
+      DOWNLOAD_DIR: /downloads
+      SEARCH_SIZE_PER_SOURCE: ${SEARCH_SIZE_PER_SOURCE:-8}
+      PER_SOURCE_TIMEOUT: ${PER_SOURCE_TIMEOUT:-35}
+    volumes:
+      - ${MUSICDL_DOWNLOAD_DIR:-./downloads}:/downloads
+    restart: "no"

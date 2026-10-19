@@ -30,7 +30,7 @@ from musicdl import musicdl
 # ---------------------------------------------------------------------------
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(HERE, 'static')
-DOWNLOAD_DIR = os.path.join(HERE, 'downloads')
+DOWNLOAD_DIR = os.path.abspath(os.environ.get('DOWNLOAD_DIR', os.path.join(HERE, 'downloads')))
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 # All sources we expose. Only Migu is enabled by default (per requirement);
@@ -43,8 +43,8 @@ SUPPORTED_SOURCES = {
 }
 SOURCE_ORDER = ['MiguMusicClient', 'NeteaseMusicClient', 'KuwoMusicClient', 'QQMusicClient']
 
-SEARCH_SIZE_PER_SOURCE = 8       # how many tracks to try to resolve per source
-PER_SOURCE_TIMEOUT = 35          # seconds before a hanging source is abandoned
+SEARCH_SIZE_PER_SOURCE = max(1, int(os.environ.get('SEARCH_SIZE_PER_SOURCE', 8)))
+PER_SOURCE_TIMEOUT = max(5, int(os.environ.get('PER_SOURCE_TIMEOUT', 35)))
 RESULT_EXT_TO_MIME = {
     'mp3': 'audio/mpeg', 'flac': 'audio/flac', 'wav': 'audio/wav',
     'm4a': 'audio/mp4', 'aac': 'audio/aac', 'ape': 'audio/x-ape', 'ogg': 'audio/ogg',
@@ -218,7 +218,7 @@ def search_stream(keyword, sources):
 def _safe_search(client, keyword, url, bucket, progress):
     try:
         client._search(keyword=keyword, search_url=url, request_overrides={},
-                        song_infos=bucket, progress=progress, progress_id=0)
+                        song_infos=bucket, progress=progress)
     except Exception:
         pass
 
@@ -477,6 +477,8 @@ def api_file(download_id):
 
 
 if __name__ == '__main__':
+    host = os.environ.get('HOST', '127.0.0.1')
     port = int(os.environ.get('PORT', 5000))
-    print(f'\n  🎵  Music player running at  http://127.0.0.1:{port}\n')
-    app.run(host='127.0.0.1', port=port, threaded=True, debug=False)
+    print(f'\n  🎵  Music player running at  http://{host}:{port}')
+    print(f'  📁  Downloads directory: {DOWNLOAD_DIR}\n')
+    app.run(host=host, port=port, threaded=True, debug=False)

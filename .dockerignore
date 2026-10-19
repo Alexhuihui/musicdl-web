@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+docs
+downloads
+musicdl_outputs
+.env
+.DS_Store
